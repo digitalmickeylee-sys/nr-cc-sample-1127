@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>神經元指揮中心｜互動樣品（示範資料）</title>
+<style>
+:root{--bg:#04060d;--glass:rgba(14,22,44,.52);--line:rgba(120,200,255,.22);--txt:#dce8ff;--dim:#7f8fb3;
+--ok:#2ee59d;--run:#ffa53a;--ng:#ff4d6a;--cy:#5fe3ff;--mg:#d86bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:14px 18px calc(14px + env(safe-area-inset-bottom));gap:10px;pointer-events:none}
+#app button,#stage,.chip{pointer-events:auto}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:180px}
+.brand b{font-size:18px;letter-spacing:.12em;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{font-size:11px;color:var(--dim);letter-spacing:.08em}
+.badge{font-size:10px;color:#ffb3c4;border:1px solid rgba(255,90,130,.45);border-radius:20px;padding:1px 7px;margin-left:6px}
+.kpis{display:flex;gap:8px;flex:1;justify-content:center;flex-wrap:wrap}
+.kpi{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:5px 12px;min-width:84px;text-align:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.kpi i{display:block;font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.06em}
+.kpi span{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi.ok span{color:var(--ok)}.kpi.run span{color:var(--run)}.kpi.ng span{color:var(--ng)}
+#rm{font:inherit;font-size:12px;color:var(--txt);background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:7px}
+#rm .sw{width:28px;height:16px;border-radius:9px;background:#273150;position:relative;transition:.2s}
+#rm .sw:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#9fb0d6;transition:.2s}
+#rm[aria-pressed=true] .sw{background:#2a8f6a}#rm[aria-pressed=true] .sw:after{left:14px;background:#fff}
+#stage{position:relative;flex:1;min-height:0;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+#card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,74%);pointer-events:none;
+background:linear-gradient(160deg,rgba(40,56,96,.42),rgba(12,18,38,.55));border:1px solid rgba(150,210,255,.28);border-radius:16px;padding:14px 18px 13px;
+backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);box-shadow:0 0 40px rgba(80,160,255,.12),inset 0 1px 0 rgba(255,255,255,.12);text-align:center;transition:border-color .5s,box-shadow .5s}
+#card .k{font-size:10px;letter-spacing:.35em;color:var(--dim)}
+#card .t{font-size:21px;font-weight:700;margin:6px 0 4px;min-height:1.4em;transition:color .4s}
+#card .s{font-size:12px;color:#aab8da;min-height:1.3em}
+#card .m{font-size:11px;color:var(--dim);margin-top:6px}
+#card .ico{font-size:22px;height:26px;margin-top:2px}
+#card.run{border-color:rgba(255,165,58,.45)}#card.run .t{color:#ffd29a}
+#card.wait{border-color:rgba(255,200,80,.6);box-shadow:0 0 46px rgba(255,180,60,.18)}#card.wait .t{color:#ffcf6b}
+#card.ok{border-color:rgba(46,229,157,.65);box-shadow:0 0 50px rgba(46,229,157,.22)}#card.ok .t,#card.ok .ico{color:var(--ok)}
+#card.ng{border-color:rgba(255,77,106,.7);box-shadow:0 0 50px rgba(255,77,106,.25)}#card.ng .t,#card.ng .ico{color:var(--ng)}
+.dots i{display:inline-block;width:5px;height:5px;margin:0 2px;border-radius:50%;background:var(--run);animation:bl 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,100%{opacity:.2}50%{opacity:1}}
+#bar{display:flex;align-items:center;gap:0;justify-content:center;padding:18px 4px 2px}
+.chip{position:relative;flex:1;max-width:122px;min-width:0;text-align:center;font-size:13px;padding:9px 4px;border-radius:12px;border:1px solid rgba(120,150,200,.25);background:rgba(16,22,40,.66);color:#8c9abd;transition:all .45s;white-space:nowrap}
+.chip small{display:block;font-size:10px;opacity:.75;margin-top:1px}
+.link{flex:0 0 14px;height:2px;background:linear-gradient(90deg,rgba(95,227,255,.15),rgba(95,227,255,.5),rgba(95,227,255,.15))}
+.chip.done{color:#c9ffe9;border-color:rgba(46,229,157,.7);box-shadow:0 0 14px rgba(46,229,157,.25),inset 0 0 12px rgba(46,229,157,.12)}
+.chip.cur{color:#fff0dd;border-color:rgba(255,165,58,.9);box-shadow:0 0 18px rgba(255,165,58,.45),inset 0 0 14px rgba(255,165,58,.18)}
+.chip.bad{color:#ffe0e6;border-color:rgba(255,77,106,.95);box-shadow:0 0 20px rgba(255,77,106,.5),inset 0 0 14px rgba(255,77,106,.2)}
+#tip{position:fixed;z-index:5;max-width:250px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;
+background:rgba(12,20,40,.82);border:1px solid rgba(140,200,255,.35);border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font-size:13px;margin-bottom:2px;color:#fff}
+#tip em{font-style:normal;color:var(--dim)}
+#hint{position:absolute;right:4px;bottom:0;font-size:10px;color:#56648a;pointer-events:none}
+@media (max-width:820px){
+ .kpi{min-width:64px;padding:4px 8px}.kpi span{font-size:17px}
+ .chip{font-size:12px}
+}
+@media (max-width:640px){
+ #app{padding:10px 10px calc(10px + env(safe-area-inset-bottom));gap:6px}
+ header{gap:6px}
+ .brand{min-width:0;flex:1}.brand b{font-size:15px}
+ .kpis{order:3;flex-basis:100%;gap:5px;flex-wrap:nowrap}
+ .kpi{flex:1;min-width:0;padding:3px 2px}.kpi i{font-size:9px}.kpi span{font-size:15px}
+ #rm{font-size:11px;padding:5px 9px}
+ #stage{flex:1 1 auto;min-height:40vh}
+ #stage{display:flex;flex-direction:column}
+ #card{position:relative;left:auto;top:auto;transform:none;width:100%;margin-top:auto;padding:9px 12px}
+ #card .t{font-size:17px;margin:3px 0 2px}#card .ico{font-size:18px;height:20px}
+ #bar{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;padding:14px 0 0}
+ .link{display:none}.chip{max-width:none;padding:7px 2px;font-size:12px}
+ #hint{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="app">
+ <header>
+  <div class="brand"><b>神經元指揮中心</b><small>客變 AI 工作流<span class="badge">示範資料</span></small></div>
+  <div class="kpis">
+   <div class="kpi"><i>今日進件</i><span id="k0">12</span></div>
+   <div class="kpi run"><i>AI 處理中</i><span id="k1">3</span></div>
+   <div class="kpi run"><i>待人工確認</i><span id="k2">2</span></div>
+   <div class="kpi ok"><i>今日核准</i><span id="k3">5</span></div>
+   <div class="kpi ng"><i>退件</i><span id="k4">1</span></div>
+  </div>
+  <button id="rm" aria-pressed="false" title="減少動態"><span class="sw"></span>減少動態</button>
+ </header>
+ <div id="stage" aria-label="細線球，可拖曳旋轉">
+  <div id="card" aria-live="polite"><div class="k">AI 決 策 核 心</div><div class="t" id="ct"></div><div class="s" id="cs"></div><div class="ico" id="ci"></div><div class="m" id="cm"></div></div>
+  <div id="hint">滑鼠指到光點看說明・拖曳可轉動</div>
+ </div>
+ <div id="bar"></div>
+</div>
+<div id="tip"></div>
+<script>
+(()=>{
+'use strict';
+// =====================================================================
+// 【資料層】畫面只吃「快照」(snapshot)，不認得資料從哪裡來。
+// 之後接真實資料：網址加 ?src=<API 網址>（每 3 秒 GET 一次，回傳同格式 JSON），
+// 或在本頁載入前設定 window.NR_SOURCE = { start(onSnap){…} }，畫面程式不用改。
+// 快照格式：
+// { kpi:{intake,running,waiting,approved,rejected},
+//   stages:[9 個關卡名],
+//   stations:[{name,bot,desc,done,avg,queue,load}] ×6（順序＝光球／角色顏色順序）,
+//   active:{caseId,owner,stage:關卡序,station:工位序或-1,state:'run'|'wait'|'ok'|'ng',title,detail},
+//   cases:[{id,stage}] }  ← 球面上的案件節點
+// =====================================================================
+const DEMO={
+ stages:['申請','送件','AI 預檢','工務審','簽認','帳款','施工核對','驗屋','結案'],
+ stations:[
+  {name:'預檢',bot:'小檢',desc:'圖面合規、法規距離初檢',done:18,avg:42,queue:2,load:64},
+  {name:'比對',bot:'小比',desc:'變更前後圖面差異比對',done:14,avg:51,queue:1,load:48},
+  {name:'計價',bot:'小算',desc:'追加減項目試算',done:9,avg:66,queue:3,load:72},
+  {name:'文書',bot:'小文',desc:'變更單、通知書產出',done:21,avg:30,queue:0,load:35},
+  {name:'審圖',bot:'小審',desc:'隔間、水電、消防審圖',done:11,avg:88,queue:2,load:81},
+  {name:'驗屋整理',bot:'小驗',desc:'驗屋缺失照片分類',done:6,avg:57,queue:1,load:40}],
+ cases:[
+ {id:'A3F',who:'王○○',ev:[
+  [1,3,'run','A3F 送件資料整理中','變更申請書、平面草圖 4 張'],
+  [2,0,'run','A3F 圖面合規檢查中','逃生距離、排煙窗面積比對法規'],
+  [2,4,'run','A3F 隔間與水電審圖中','新增隔間 1 道、插座移位 3 處'],
+  [3,-1,'wait','A3F 待李副理確認','AI 預檢全數通過，送工務審'],
+  [3,-1,'ok','A3F 已核准','李副理 確認通過'],
+  [4,3,'run','A3F 變更單送簽中','產出客變確認單，等屋主簽認']]},
+ {id:'B11F',who:'陳○○',ev:[
+  [2,1,'run','B11F 衛浴移位比對中','馬桶移位 60 cm，比對管道間'],
+  [2,2,'run','B11F 追加計價試算中','排水管加長、墊高 12 cm'],
+  [3,-1,'wait','B11F 待李副理確認','AI 標記：排水坡度可能不足'],
+  [3,-1,'ng','B11F 已退件','排水坡度不足，請改移位距離']]},
+ {id:'C7F',who:'林○○',ev:[
+  [6,1,'run','C7F 現場照片核對中','施工照片 18 張對照變更圖'],
+  [7,5,'run','C7F 驗屋缺失整理中','分類 3 項：油漆、矽利康、門檔'],
+  [7,-1,'wait','C7F 待李副理確認','缺失已改善照片齊全'],
+  [8,-1,'ok','C7F 已結案','驗屋完成，客變結案']]},
+ {id:'D5F',who:'張○○',ev:[
+  [5,2,'run','D5F 追加款核對中','追加 3 項、減作 1 項'],
+  [5,3,'run','D5F 帳款通知產出中','繳款通知書 1 份'],
+  [5,-1,'wait','D5F 待李副理確認','金額 NT$ 48,600'],
+  [5,-1,'ok','D5F 已核准','帳款通知已寄出']]}],
+ others:['A5F','A8F','B2F','B6F','B14F','C3F','C9F','D2F','D10F','E4F','E8F','E12F']
+};
+function demoSource(){ // 示範：自動循環播放假案例
+ const DUR={run:2900,wait:3300,ok:2700,ng:2900};let ci=0,ei=-1,timer=null;
+ const kpi={intake:12,running:3,waiting:2,approved:5,rejected:1};
+ const st=DEMO.stations.map(s=>Object.assign({},s));
+ function snap(){const cs=DEMO.cases[ci],e=cs.ev[ei];const [stage,station,state,title,detail]=e;
+  if(state==='ok')kpi.approved++; if(state==='ng')kpi.rejected++; if(ei===0)kpi.intake++;
+  kpi.running=2+(station>=0?1:0)+(ci%2);kpi.waiting=1+(state==='wait'?1:0)+(ci===2?1:0);
+  if(station>=0&&state==='run'){st[station].done++;}
+  return {kpi:Object.assign({},kpi),stages:DEMO.stages,stations:st.map(s=>Object.assign({},s)),
+   active:{caseId:cs.id,owner:cs.who,stage,station,state,title,detail},
+   cases:DEMO.cases.map((c,i)=>({id:c.id,stage:i===ci?stage:c.ev[c.ev.length-1][0]})).concat(DEMO.others.map((id,i)=>({id,stage:(i*5)%9})))};}
+ return {start(on){const tick=()=>{ei++;if(ei>=DEMO.cases[ci].ev.length){ei=0;ci=(ci+1)%DEMO.cases.length;}
+  on(snap());timer=setTimeout(tick,DUR[DEMO.cases[ci].ev[ei][2]]);};tick();},stop(){clearTimeout(timer);}};
+}
+function pollSource(url,ms){ // 真實資料：定時 GET 快照 JSON；失敗就保留上一個畫面
+ let t=null;return {start(on){const go=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(on).catch(e=>console.warn('資料讀取失敗',e)).finally(()=>{t=setTimeout(go,ms||3000);});go();},stop(){clearTimeout(t);}};
+}
+// ===== 畫面設定（顏色只屬於畫面，不屬於資料） =====
+const ST_COLOR=[[95,227,255],[150,120,255],[255,190,90],[120,255,200],[255,110,210],[255,140,120]];
+const ST=ST_COLOR.map(c=>({c,n:'',bot:'',d:'',x:null}));
+let STAGES=DEMO.stages.slice();
+const $=id=>document.getElementById(id);
+const bar=$('bar'),card=$('card'),tip=$('tip'),stage=$('stage');
+let chips=[];
+function buildBar(){bar.innerHTML='';STAGES.forEach((s,i)=>{ if(i){const l=document.createElement('div');l.className='link';bar.appendChild(l);}
+ const c=document.createElement('div');c.className='chip';c.dataset.i=i;c.innerHTML='<span></span><small>—</small>';c.firstChild.textContent=s;bar.appendChild(c);});
+ chips=[...bar.querySelectorAll('.chip')];}
+buildBar();
+let cur=null,onCasesChanged=()=>{};
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(s){
+ if(s.stages&&s.stages.join()!==STAGES.join()){STAGES=s.stages.slice();buildBar();}
+ (s.stations||[]).forEach((x,i)=>{if(ST[i])Object.assign(ST[i],{n:x.name,bot:x.bot,d:x.desc,x});});
+ const a=s.active;cur={id:a.caseId,si:a.stage,st:a.station,state:a.state};
+ card.className=a.state;
+ $('ct').textContent=a.title+(a.state==='run'?'…':'');
+ $('cs').textContent=a.detail||'';
+ $('ci').innerHTML=a.state==='run'?'<span class="dots"><i></i><i></i><i></i></span>':a.state==='wait'?'⏳':a.state==='ok'?'✓':'✕';
+ $('cm').textContent=a.caseId+'・屋主 '+a.owner+'・'+(a.station>=0&&ST[a.station]?'處理 AI：'+ST[a.station].bot+'（'+ST[a.station].n+'工位）':'等待人工');
+ chips.forEach((c,i)=>{c.className='chip';let sm='—';
+  if(i<a.stage){c.classList.add('done');sm='通過';}
+  else if(i===a.stage){ if(a.state==='ok'){c.classList.add('done');sm='通過';} else if(a.state==='ng'){c.classList.add('bad');sm='退件';} else {c.classList.add('cur');sm=a.state==='wait'?'待確認':'進行中';} }
+  c.querySelector('small').textContent=sm;});
+ const k=s.kpi||{};[['k0','intake'],['k1','running'],['k2','waiting'],['k3','approved'],['k4','rejected']].forEach(([id,f])=>{$(id).textContent=k[f]==null?'—':k[f];});
+ onCasesChanged(s.cases||[]);
+ if(mobile)layout();
+}
+// ===== 減少動態 =====
+const rmBtn=$('rm');
+let reduce=false; try{reduce=localStorage.getItem('nrRM')==='1'}catch(_){}
+let saved=null;try{saved=localStorage.getItem('nrRM')}catch(_){}
+if(saved===null && matchMedia('(prefers-reduced-motion: reduce)').matches)reduce=true;
+const setRM=v=>{reduce=v;rmBtn.setAttribute('aria-pressed',v);try{localStorage.setItem('nrRM',v?'1':'0')}catch(_){}};
+setRM(reduce);
+rmBtn.addEventListener('click',e=>{e.stopPropagation();setRM(!reduce);});
+// ===== 細線球 =====
+const cv=$('fx'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,CX=0,CY=0,R=100,mobile=false;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function norm(v){const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function basis(n){const t=Math.abs(n[0])<.9?[1,0,0]:[0,1,0];const u=norm(cross(n,t));return [u,cross(n,u)];}
+const NF=360,NP=46; // 360 條髮絲弧線，每條 46 點
+const fibers=[];
+for(let i=0;i<NF;i++){
+ let n;
+ if(i%2===0){ n=norm([1,rnd(-.55,.55),rnd(-.55,.55)]); }           // 一半繞主軸（有機「繞軸」感）
+ else if(i%4===1){ n=norm([rnd(-.4,.4),1,rnd(-.4,.4)]); }          // 一部分繞直軸
+ else n=norm([rnd(-1,1),rnd(-1,1),rnd(-1,1)]);                      // 其餘隨機
+ const [u,w]=basis(n);
+ const r0=rnd(.78,1),amp=rnd(.02,.07),k=2+((Math.random()*3)|0),ph=rnd(0,6.28),hz=rnd(-.08,.08);
+ const a0=rnd(0,6.28),len=rnd(2.4,6.28);
+ const pts=new Float32Array(NP*3);
+ for(let j=0;j<NP;j++){const th=a0+len*j/(NP-1);const r=r0*(1+amp*Math.sin(k*th+ph));const h=hz+.05*Math.sin(2*th+ph);
+  pts[j*3]=r*(u[0]*Math.cos(th)+w[0]*Math.sin(th))+n[0]*h;
+  pts[j*3+1]=r*(u[1]*Math.cos(th)+w[1]*Math.sin(th))+n[1]*h;
+  pts[j*3+2]=r*(u[2]*Math.cos(th)+w[2]*Math.sin(th))+n[2]*h;}
+ // 色相：上青下紫紅（依弧線中心高度）
+ let cy=0;for(let j=0;j<NP;j++)cy+=pts[j*3+1];cy/=NP;
+ const hb=Math.max(0,Math.min(9,Math.round((cy+.6)/1.2*9+rnd(-1.5,1.5))));
+ fibers.push({pts,hb,wb:Math.random()<.62?0:1,id:i,from:i%6,to:(i*7+3)%6,cnt:40+((i*37)%180)});
+}
+const HUES=[];for(let b=0;b<10;b++)HUES.push(188+b*13); // 188(青)→305(紫紅)
+const WID=[0.34,0.72];
+// 案件節點（球面上，由資料的 cases 建）
+let nodes=[];
+onCasesChanged=list=>{const ids=list.map(c=>c.id).join();if(ids!==nodes.map(n=>n.id).join()){nodes=list.map((c,i)=>{const y=1-2*(i+.5)/list.length,r=Math.sqrt(1-y*y),a=i*2.399;return {id:c.id,p:[Math.cos(a)*r*.98,y*.98,Math.sin(a)*r*.98],si:c.stage,sx:-99,sy:-99,z:-1};});}
+ else list.forEach((c,i)=>{nodes[i].si=c.stage;});};
+// 工位光球（球內下半部一圈）
+const orbs=ST.map((s,i)=>{const a=i/6*Math.PI*2;return {i,p:[Math.cos(a)*.46,.34+.08*Math.sin(a*2),Math.sin(a)*.46]};});
+// AI 角色（球面遊走）
+const bots=ST.map((s,i)=>{const a=norm([rnd(-1,1),rnd(-1,1),rnd(-1,1)]);const [u,w]=basis(a);return {i,u,w,om:rnd(.09,.16)*(i%2?1:-1),ph:rnd(0,6.28),m:0,sx:0,sy:0,z:0,dx:0,dy:0};});
+// 光塵
+const dust=[];for(let i=0;i<170;i++){const v=norm([rnd(-1,1),rnd(-1,1),rnd(-1,1)]),r=rnd(.25,1.35);dust.push({p:[v[0]*r,v[1]*r,v[2]*r],tw:rnd(0,6.28),s:rnd(.4,1.3)});}
+// 沿線流動光點
+const flows=[];for(let i=0;i<110;i++)flows.push({f:(Math.random()*NF)|0,t:Math.random(),v:rnd(.05,.16)*(Math.random()<.5?1:-1)});
+// 發光貼圖
+function glowSprite(c,size){const g=document.createElement('canvas');g.width=g.height=size;const x=g.getContext('2d');const gr=x.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+ gr.addColorStop(0,`rgba(255,255,255,1)`);gr.addColorStop(.18,`rgba(${c},.9)`);gr.addColorStop(.45,`rgba(${c},.28)`);gr.addColorStop(1,`rgba(${c},0)`);x.fillStyle=gr;x.fillRect(0,0,size,size);return g;}
+const SP_DOT=glowSprite('150,230,255',32),SP_PINK=glowSprite('255,140,240',32);
+const SP_ORB=ST.map(s=>glowSprite(s.c.join(','),128));
+function resize(){
+ DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+ mobile=W<=640;layout();
+}
+function layout(){const r=stage.getBoundingClientRect();let top=r.top,bot=r.bottom;if(mobile){bot=card.getBoundingClientRect().top-4;}
+ const h=bot-top;CX=r.left+r.width/2;CY=top+h/2;R=Math.max(60,Math.min(r.width*.4,h*(mobile?.44:.46)));}
+addEventListener('resize',resize);
+// ===== 旋轉與投影 =====
+let yaw=0,pitch=.3,dYaw=0,dPitch=0,vYaw=0,vPitch=0,ca=1,sa=0,cb=1,sb=0,time=0;
+function proj(x,y,z,o){const x1=x*ca+z*sa,z1=-x*sa+z*ca;const y2=y*cb-z1*sb,z2=y*sb+z1*cb;const s=1/(1-z2*.2);o[0]=CX+x1*R*s;o[1]=CY+y2*R*s;o[2]=z2;o[3]=s;return o;}
+const SX=new Float32Array(NF*NP),SY=new Float32Array(NF*NP),SZ=new Float32Array(NF*NP);
+const tmp=[0,0,0,0];
+// ===== 角色繪製（自製：膠囊機器人） =====
+function drawBot(x,y,s,c,ph,al,active){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=al;
+ const col=`rgb(${c})`;
+ if(active){ctx.globalCompositeOperation='lighter';ctx.drawImage(SP_ORB[0],-22,-26,44,44);ctx.globalCompositeOperation='source-over';}
+ const lg=Math.sin(ph)*2.2;
+ ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-3,5);ctx.lineTo(-3-lg*.5,9+Math.abs(lg)*.2);ctx.moveTo(3,5);ctx.lineTo(3+lg*.5,9+Math.abs(-lg)*.2);ctx.stroke();
+ ctx.fillStyle='rgba(16,24,46,.95)';ctx.strokeStyle=col;ctx.lineWidth=1.3;
+ ctx.beginPath();ctx.roundRect?ctx.roundRect(-7,-9,14,15,5):ctx.rect(-7,-9,14,15);ctx.fill();ctx.stroke();
+ ctx.fillStyle=col;ctx.globalAlpha=al*.9;ctx.beginPath();ctx.roundRect?ctx.roundRect(-5,-6,10,5,2.5):ctx.rect(-5,-6,10,5);ctx.fill();
+ ctx.globalAlpha=al;ctx.fillStyle='#05101f';const bl=(Math.sin(ph*.37)>.96)?.6:2;ctx.fillRect(-3.3,-4.6,1.8,bl);ctx.fillRect(1.5,-4.6,1.8,bl);
+ ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(0,-13);ctx.stroke();
+ ctx.fillStyle=active?'#fff':col;ctx.beginPath();ctx.arc(0,-14,1.8,0,7);ctx.fill();
+ ctx.restore();
+}
+// ===== 主迴圈 =====
+let last=performance.now(),dragging=false;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const sp=reduce?.12:1;time+=dt*sp;
+ if(!dragging){yaw+=(.075*sp)*dt+vYaw;vYaw*=.94;dPitch+=vPitch;vPitch*=.94;dPitch*=.995;}
+ pitch=.28+.16*Math.sin(time*.07)+dPitch;
+ ca=Math.cos(yaw);sa=Math.sin(yaw);cb=Math.cos(pitch);sb=Math.sin(pitch);
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';
+ ctx.fillStyle='#04060d';ctx.fillRect(0,0,W,H);
+ // 背景暈光
+ const bg=ctx.createRadialGradient(CX,CY,R*.1,CX,CY,R*1.6);bg.addColorStop(0,'rgba(40,60,140,.22)');bg.addColorStop(.6,'rgba(30,20,80,.08)');bg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ // 投影所有點
+ for(let f=0;f<NF;f++){const p=fibers[f].pts,o=f*NP;for(let j=0;j<NP;j++){proj(p[j*3],p[j*3+1],p[j*3+2],tmp);SX[o+j]=tmp[0];SY[o+j]=tmp[1];SZ[o+j]=tmp[2];}}
+ ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
+ for(let pass=0;pass<2;pass++){ // 0=背面 1=正面
+  for(let hb=0;hb<10;hb++)for(let wb=0;wb<2;wb++){
+   ctx.beginPath();let any=false;
+   for(let f=0;f<NF;f++){const fb=fibers[f];if(fb.hb!==hb||fb.wb!==wb)continue;const o=f*NP;let pen=false;
+    for(let j=0;j<NP-1;j++){const zf=(SZ[o+j]+SZ[o+j+1])>0?1:0;if(zf!==pass){pen=false;continue;}
+     if(!pen){ctx.moveTo(SX[o+j],SY[o+j]);pen=true;}ctx.lineTo(SX[o+j+1],SY[o+j+1]);any=true;}}
+   if(!any)continue;
+   ctx.strokeStyle=`hsla(${HUES[hb]},95%,${pass?66:55}%,${pass?(wb?.42:.55):(wb?.13:.17)})`;ctx.lineWidth=WID[wb];ctx.stroke();}
+ }
+ // 光塵
+ if(!reduce)for(const d of dust){proj(d.p[0],d.p[1],d.p[2],tmp);const a=(.25+.35*Math.sin(time*1.7+d.tw))*(tmp[2]>0?1:.5);if(a<=0)continue;ctx.globalAlpha=a;ctx.fillStyle='#bfe6ff';ctx.fillRect(tmp[0],tmp[1],d.s,d.s);}
+ ctx.globalAlpha=1;
+ // 流動光點
+ if(!reduce)for(const fl of flows){fl.t+=fl.v*dt;if(fl.t>1)fl.t-=1;if(fl.t<0)fl.t+=1;const o=fl.f*NP,jf=fl.t*(NP-1),j=jf|0,u=jf-j;
+  const x=SX[o+j]+(SX[o+j+1]-SX[o+j])*u,y=SY[o+j]+(SY[o+j+1]-SY[o+j])*u,z=SZ[o+j];const s=(z>0?9:5)*(fl.f%5===0?1.4:1);
+  ctx.globalAlpha=z>0?.95:.4;ctx.drawImage(fl.f%3?SP_DOT:SP_PINK,x-s/2,y-s/2,s,s);}
+ ctx.globalAlpha=1;
+ // 案件節點
+ const active=cur?cur.st:-1;
+ for(const nd of nodes){proj(nd.p[0],nd.p[1],nd.p[2],tmp);nd.sx=tmp[0];nd.sy=tmp[1];nd.z=tmp[2];const hot=cur&&nd.id===cur.id;
+  const s=(hot?20:11)*tmp[3]*(nd.z>0?1:.6);ctx.globalAlpha=(nd.z>0?.95:.35)*(hot?1:.75);ctx.drawImage(hot?SP_PINK:SP_DOT,nd.sx-s/2,nd.sy-s/2,s,s);}
+ ctx.globalAlpha=1;
+ // 工位光球（呼吸）
+ for(const ob of orbs){proj(ob.p[0],ob.p[1],ob.p[2],tmp);ob.sx=tmp[0];ob.sy=tmp[1];ob.z=tmp[2];
+  const br=reduce?.75:.6+.4*Math.sin(time*1.5+ob.i*1.1);const act=ob.i===active;
+  const s=R*(act?.42:.26)*(.75+.35*br)*tmp[3];ob.r=s*.22;ctx.globalAlpha=(act?1:.55+.4*br)*(ob.z>0?1:.7);ctx.drawImage(SP_ORB[ob.i],ob.sx-s/2,ob.sy-s/2,s,s);
+  if(act){ctx.globalAlpha=.5+.3*br;ctx.drawImage(SP_ORB[ob.i],ob.sx-s*.8,ob.sy-s*.8,s*1.6,s*1.6);}}
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ // AI 角色
+ let chipR=null;if(cur&&cur.st>=0){const c=chips[cur.si];chipR=c.getBoundingClientRect();}
+ for(const b of bots){const th=b.ph+time*b.om*3;const c1=Math.cos(th),s1=Math.sin(th);
+  const p=[(b.u[0]*c1+b.w[0]*s1)*1.04,(b.u[1]*c1+b.w[1]*s1)*1.04,(b.u[2]*c1+b.w[2]*s1)*1.04];proj(p[0],p[1],p[2],tmp);
+  const isAct=b.i===active&&chipR;const target=isAct?1:0;b.m+=(target-b.m)*Math.min(1,dt*(reduce?20:2.6));
+  let x=tmp[0],y=tmp[1],sc=(tmp[2]>0?1:.72)*tmp[3],al=tmp[2]>0?1:.45;
+  if(b.m>.002&&chipR){const tx=chipR.left+chipR.width/2,ty=chipR.top-11;const e=b.m*b.m*(3-2*b.m);x+=(tx-x)*e;y+=(ty-y)*e-Math.sin(e*Math.PI)*40;sc+=(1.25-sc)*e;al+=(1-al)*e;}
+  b.dx=x;b.dy=y;b.z=b.m>.5?2:tmp[2];
+  drawBot(x,y,sc*(mobile?1.05:1.2),ST[b.i].c.join(','),time*7*(reduce?0:1)+b.i,al,isAct&&b.m>.6);}
+ requestAnimationFrame(frame);
+}
+// ===== 互動：拖曳旋轉、指到才出說明 =====
+let px=0,py=0,downX=0,downY=0,moved=0,pinned=null;
+stage.addEventListener('pointerdown',e=>{dragging=true;moved=0;px=downX=e.clientX;py=downY=e.clientY;stage.classList.add('drag');stage.setPointerCapture(e.pointerId);});
+stage.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ yaw+=dx*.006;dPitch=Math.max(-.9,Math.min(.9,dPitch+dy*.005));vYaw=dx*.0006;vPitch=0;if(moved>6&&e.pointerType!=='mouse')hideTip();});
+const endDrag=()=>{dragging=false;stage.classList.remove('drag');};
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+function hit(x,y){
+ let best=null,bd=1e9;const chk=(d,lim,o)=>{if(d<lim&&d<bd){bd=d;best=o;}};
+ for(const b of bots){if(b.z<-.2&&b.m<.5)continue;chk(Math.hypot(x-b.dx,y-(b.dy-3)),16,{k:'bot',o:b});}
+ if(best)return best;
+ for(const ob of orbs)chk(Math.hypot(x-ob.sx,y-ob.sy),Math.max(14,ob.r*1.6),{k:'orb',o:ob});
+ if(best)return best;
+ for(const nd of nodes){if(nd.z<-.1)continue;chk(Math.hypot(x-nd.sx,y-nd.sy),10,{k:'node',o:nd});}
+ if(best)return best;
+ if(Math.hypot(x-CX,y-CY)<R*1.15){let bi=-1;for(let i=0;i<NF*NP;i+=1){if(SZ[i]<0)continue;const d=Math.abs(SX[i]-x)+Math.abs(SY[i]-y);if(d<bd){bd=d;bi=i;}}
+  if(bi>=0&&bd<6)return {k:'fiber',o:fibers[(bi/NP)|0]};}
+ return null;
+}
+function tipHTML(h){
+ const curTxt=cur?esc(cur.id):'';
+ if(h.k==='bot'){const s=ST[h.o.i],busy=cur&&cur.st===h.o.i;return `<b>${esc(s.bot)}（${esc(s.n)} AI 角色）</b>${busy?'正在處理 '+curTxt+'，已移到「'+STAGES[cur.si]+'」關卡':'巡視球面，等待下一件'}<br><em>今日完成 ${s.x?esc(s.x.done):'—'} 件・平均 ${s.x?esc(s.x.avg):'—'} 秒</em>`;}
+ if(h.k==='orb'){const s=ST[h.o.i],busy=cur&&cur.st===h.o.i;return `<b>${esc(s.n)}工位</b>${esc(s.d)}<br>${busy?'<span style="color:#ffa53a">● 處理中：'+curTxt+'</span>':'<span style="color:#7f8fb3">○ 待命</span>'}<br><em>佇列 ${s.x?esc(s.x.queue):'—'} 件・負載 ${s.x?esc(s.x.load):'—'}%</em>`;}
+ if(h.k==='node'){const n=h.o,isCur=cur&&n.id===cur.id;return `<b>案件 ${esc(n.id)}</b>目前關卡：${esc(STAGES[isCur?cur.si:n.si]||'—')}${isCur?'<br><span style="color:#ffa53a">● 中央卡正在顯示</span>':''}`;}
+ if(h.k==='fiber'){const f=h.o;return `<b>資料纖維 #${f.id}</b>${ST[f.from].n} → ${ST[f.to].n} 資料往來<br><em>今日 ${f.cnt} 筆</em>`;}
+}
+function showTip(h,x,y){tip.innerHTML=tipHTML(h);tip.classList.add('on');const w=tip.offsetWidth,hh=tip.offsetHeight;let tx=x+14,ty=y+14;if(tx+w>W-6)tx=x-w-14;if(tx<6)tx=6;if(ty+hh>H-6)ty=y-hh-14;if(ty<6)ty=6;tip.style.left=tx+'px';tip.style.top=ty+'px';}
+function hideTip(){tip.classList.remove('on');pinned=null;}
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||dragging)return;const h=hit(e.clientX,e.clientY);if(h){showTip(h,e.clientX,e.clientY);}else hideTip();stage.style.cursor=h?'pointer':'';});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;if(e.target.closest&&e.target.closest('button'))return;
+ if(Math.hypot(e.clientX-downX,e.clientY-downY)>8&&e.target.closest&&e.target.closest('#stage'))return; // 是拖曳不是點
+ const h=hit(e.clientX,e.clientY);if(h){pinned=h;showTip(h,e.clientX,e.clientY);}else hideTip();});
+addEventListener('pointerleave',hideTip);
+// 測試用探針（不影響畫面）
+window.__nr={probe:()=>({orbs:orbs.map(o=>[o.sx,o.sy,o.z]),bots:bots.map(b=>[b.dx,b.dy,b.z,b.m]),nodes:nodes.map(n=>[n.sx,n.sy,n.z]),yaw,pitch,reduce,cur,nf:NF,R,CX,CY}),hit};
+resize();
+const q=new URLSearchParams(location.search).get('src');
+const SRC=window.NR_SOURCE||(q?pollSource(q,3000):demoSource());
+SRC.start(snap=>{try{render(snap);}catch(e){console.warn('快照格式錯誤',e);}});
+layout();requestAnimationFrame(t=>{last=t;frame(t);});
+})();
+</script>
+</body>
+</html>
